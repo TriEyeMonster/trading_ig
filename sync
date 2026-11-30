@@ -1,0 +1,1 @@
+grep -rhoE 'rdfs:label[^>]*>[^<]*(collateral|guarant|loan-to-value|apprais|valuat|mortgage|pledge|lien)[^<]*<' --include=*.rdf -i fibo-master | sort -u | head -80
