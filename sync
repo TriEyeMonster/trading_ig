@@ -1,48 +1,84 @@
-Task: select the policy documents relevant to collateral / credit products from my markdown library and COPY them
-into a staging folder for knowledge-graph extraction.
 
-Paths
-- SOURCE_LIB = <原始md文档库的绝对路径>
-- TARGET     = <项目路径>/ontology-collateral/source
-- REPORT_DIR = <项目路径>/ontology-collateral        (reports go here, NOT inside source/)
+---------------------------------------------------------------------------------------------------
+## DOMAIN ADDENDUM — Bank credit policies: products, collateral, valuation, guarantees, liens
+(Appended to extraction-spec.md. Where this addendum conflicts with the rules above, THIS ADDENDUM WINS,
+EXCEPT: keep the JSON envelope, the `coverage` object, the `source_file` verbatim rule, the
+`file_type` allowed values, and the requirement to write the result to CHUNK_PATH exactly as above.)
 
-Hard rules
-1. NEVER modify, move, rename or delete anything in SOURCE_LIB. Copy only (cp -p).
-2. Put ONLY the selected .md files into TARGET. No reports, scripts or temp files inside TARGET.
-3. Keep each file's relative sub-path under TARGET (e.g. SOURCE_LIB/credit/a.md -> TARGET/credit/a.md)
-   so files with the same name do not overwrite each other.
-4. Do NOT read every file into your context. Do the scanning with a script (Python or grep), then only open
-   the headings of borderline files to decide.
+### A. Scope
+The files are bank credit risk policies. Extract ONLY content about loan/credit products, collateral,
+valuation, guarantees, liens/charges, and the rules that govern them. Skip data governance, ESG,
+incident reporting and general governance unless it directly sets a rule on the above.
+Work section by section through each file; do not stop after the first sections. Long LTV / haircut
+tables: create one Rule node per row.
 
-Relevance = the document sets rules about loan/credit products, collateral, valuation, guarantees, liens/charges.
+### B. Node fields (add to every node, on top of the standard fields)
+- `file_type`: always "concept"
+- `entity_type`: exactly one of Product | CollateralType | Guarantee | Party | Metric | Rule | Section
+    Product = loan/credit facility type; CollateralType = kind of asset taken as security;
+    Guarantee = kind of guarantee; Party = role or organisation (valuer, panel, guarantor, committee);
+    Metric = measured quantity (LTV, appraised value, haircut); Rule = concrete requirement/limit/condition;
+    Section = the policy section a fact comes from.
+- `fibo_class`: one label from list C copied EXACTLY, or null
+- `fibo_match`: "exact" (same concept) | "broader" (label is a parent, e.g. HDB loan → mortgage loan) | null
+- `local_class`: one of list D when FIBO has no fit, else null
+- `aliases`: other names used for the same thing in the text
+- Rule nodes only: `rule_kind`, `value` (number/text exactly as written), `condition` (policy wording)
+- `source_location`: section/clause number as written (e.g. "§4.2.1")
+- `evidence`: verbatim quote of at most 30 words supporting the node
 
-Step 1 — Score every .md file with a script. Count case-insensitive hits:
-  STRONG terms: collateral, security interest, secured by, valuation, valuer, appraisal, revaluation,
-    loan-to-value, LTV, margin of finance, haircut, guarantee, guarantor, guaranty, mortgage, legal charge,
-    first charge, second charge, lien, pledge, negative pledge, eligible collateral, HDB, housing loan,
-    property loan, drawdown, fixed deposit as security, shares as security
-  WEAK terms: loan, credit facility, lending, borrower, property, credit approval, tenor, repayment
-  Record for each file: path, size, strong_hits, distinct_strong_terms, weak_hits, top 5 matched terms,
-  and whether any markdown heading (#, ##, ###) contains a STRONG term.
+### C. FIBO labels (closed list — never invent one)
+Collateral : collateral | physical collateral | non-physical collateral | collateral agreement | collateralized loan
+Valuation  : collateral valuation | appraisal | real property appraisal | appraised value | appraiser |
+             valuation terms | collateral value as of date | insufficient collateral value
+Ratios     : loan-to-value ratio | combined loan-to-value ratio
+Guarantees : guaranty | guarantor | joint guaranty | government guaranty | insurance-backed guaranty |
+             letter of credit guaranty | collateralized guaranty
+Liens      : lien record | primary lien position | subordinate lien position | negative pledge
+Mortgages  : mortgage | mortgage loan | open-end mortgage loan | closed-end mortgage loan | reverse mortgage loan |
+             mortgage modification
 
-Step 2 — Classify:
-  INCLUDE    : distinct_strong_terms >= 3 AND strong_hits >= 8, OR any heading contains a STRONG term
-  BORDERLINE : distinct_strong_terms >= 2 OR strong_hits >= 3 (and not INCLUDE)
-  EXCLUDE    : everything else
-  For each BORDERLINE file, print only its headings (lines starting with #) and decide INCLUDE or EXCLUDE
-  with a one-line reason. If headings are not enough, read at most the first 80 lines.
-  When in doubt, mark it REVIEW instead of guessing.
+Terminology (Singapore/UK policy wording → FIBO wording; keep policy wording in `label`):
+valuer/valuation → appraiser/appraisal (real property appraisal for property); guarantee → guaranty;
+first legal mortgage / first charge → primary lien position; second charge → subordinate lien position;
+security / secured by → collateral / is_collateralized_by; LTV / margin of finance → loan-to-value ratio.
 
-Step 3 — Copy INCLUDE files to TARGET with their relative sub-paths. Do not copy REVIEW or EXCLUDE files.
+### D. Local classes
+ValuerPanel, HDBLoan, PrivatePropertyLoan, PropertyType, Haircut, EligibleCollateral, RevaluationFrequency,
+PropertyInsurance, CreditFacility, ApprovalAuthority. Propose a new one only if none fits, prefixed "NEW:".
 
-Step 4 — Write reports in REPORT_DIR:
-  - manifest.csv  : path, decision (INCLUDE/REVIEW/EXCLUDE), strong_hits, distinct_strong_terms, weak_hits,
-                    heading_match, top_terms, reason
-  - selection_summary.md : counts per decision, the INCLUDE list, the REVIEW list with reasons,
-                    and the 10 EXCLUDE files with the highest strong_hits (so I can check for misses).
+### E. Rule kinds
+LTVLimit | ValuationFrequency | ValuerEligibility | HaircutRule | CollateralEligibility | LienRequirement |
+InsuranceRequirement | GuaranteeRequirement | ApprovalRequirement | Exception | Other
 
-Step 5 — Verify and report back to me:
-  - number of .md files in SOURCE_LIB vs number copied into TARGET (they must match the INCLUDE count)
-  - confirm TARGET contains only .md files
-  - the REVIEW list for my decision
-Then STOP. Do not run graphify.
+### F. Relations (REPLACES the relation list above for these files)
+is_collateralized_by (Product→CollateralType) | is_evaluated_by (CollateralType→Party) |
+has_appraiser (Rule/CollateralType→Party) | is_guaranteed_by (Product→Guarantee) |
+has_guarantor (Guarantee→Party) | has_lien_position (Product/CollateralType→Metric or Rule) |
+applies_to (Rule→Product/CollateralType/Guarantee/Party) | sets_limit_on (Rule→Metric) |
+requires (Rule→anything) | approved_by (Rule/Product→Party) | member_of (Party→Party) |
+exception_to (Rule→Rule) | subtype_of (specific→general, same entity_type) |
+defined_in (any non-Section node→Section) | references_policy (Section→other policy/section named in text)
+Every non-Section node MUST have a defined_in edge. Add `evidence` (≤30 words verbatim) to every edge.
+
+### G. Node IDs (REPLACES the node-ID rule above for these files)
+- Shared concepts (Product, CollateralType, Guarantee, Party, Metric): snake_case of the canonical concept
+  WITHOUT file name, so the same concept in different policies gets the same id
+  (e.g. "residential_property", "approved_valuer_panel", "loan_to_value_ratio").
+- Rule: "rule_" + snake_case short label + "_" + section number with dots as underscores
+  (e.g. "rule_ltv_cap_second_housing_loan_4_2_1").
+- Section: "sec_" + file stem + "_" + section number (e.g. "sec_credit_policy_housing_4_2_1").
+
+### H. Example (one clause; source_file shortened here for readability — use the FILE_LIST path verbatim)
+Text (§4.2.1): "For a second housing loan, the loan-to-value ratio shall not exceed 45%. The property shall be
+valued by a valuer on the Bank's Approved Valuer Panel prior to drawdown."
+Nodes: sec_credit_policy_housing_4_2_1 (Section) · second_housing_loan (Product, fibo_class "mortgage loan",
+fibo_match "broader") · loan_to_value_ratio (Metric, "loan-to-value ratio", exact, aliases ["LTV"]) ·
+rule_ltv_cap_second_housing_loan_4_2_1 (Rule, rule_kind LTVLimit, value "45%", condition "second housing loan") ·
+approved_valuer_panel (Party, local_class ValuerPanel) · valuer (Party, "appraiser", exact) ·
+rule_valuation_before_drawdown_4_2_1 (Rule, ValuerEligibility, condition "prior to drawdown")
+Edges: rule_ltv…→loan_to_value_ratio sets_limit_on EXTRACTED 1.0 · rule_ltv…→second_housing_loan applies_to
+EXTRACTED 1.0 · rule_valuation…→approved_valuer_panel requires EXTRACTED 1.0 · valuer→approved_valuer_panel
+member_of EXTRACTED 1.0 · rule_valuation…→second_housing_loan applies_to INFERRED 0.8 · every non-Section
+node → sec_credit_policy_housing_4_2_1 defined_in EXTRACTED 1.0
+---------------------------------------------------------------------------------------------------
