@@ -1,1 +1,48 @@
-grep -rhoE 'rdfs:label[^>]*>[^<]*(collateral|guarant|loan-to-value|apprais|valuat|mortgage|pledge|lien)[^<]*<' --include=*.rdf -i fibo-master | sort -u | head -80
+Task: select the policy documents relevant to collateral / credit products from my markdown library and COPY them
+into a staging folder for knowledge-graph extraction.
+
+Paths
+- SOURCE_LIB = <原始md文档库的绝对路径>
+- TARGET     = <项目路径>/ontology-collateral/source
+- REPORT_DIR = <项目路径>/ontology-collateral        (reports go here, NOT inside source/)
+
+Hard rules
+1. NEVER modify, move, rename or delete anything in SOURCE_LIB. Copy only (cp -p).
+2. Put ONLY the selected .md files into TARGET. No reports, scripts or temp files inside TARGET.
+3. Keep each file's relative sub-path under TARGET (e.g. SOURCE_LIB/credit/a.md -> TARGET/credit/a.md)
+   so files with the same name do not overwrite each other.
+4. Do NOT read every file into your context. Do the scanning with a script (Python or grep), then only open
+   the headings of borderline files to decide.
+
+Relevance = the document sets rules about loan/credit products, collateral, valuation, guarantees, liens/charges.
+
+Step 1 — Score every .md file with a script. Count case-insensitive hits:
+  STRONG terms: collateral, security interest, secured by, valuation, valuer, appraisal, revaluation,
+    loan-to-value, LTV, margin of finance, haircut, guarantee, guarantor, guaranty, mortgage, legal charge,
+    first charge, second charge, lien, pledge, negative pledge, eligible collateral, HDB, housing loan,
+    property loan, drawdown, fixed deposit as security, shares as security
+  WEAK terms: loan, credit facility, lending, borrower, property, credit approval, tenor, repayment
+  Record for each file: path, size, strong_hits, distinct_strong_terms, weak_hits, top 5 matched terms,
+  and whether any markdown heading (#, ##, ###) contains a STRONG term.
+
+Step 2 — Classify:
+  INCLUDE    : distinct_strong_terms >= 3 AND strong_hits >= 8, OR any heading contains a STRONG term
+  BORDERLINE : distinct_strong_terms >= 2 OR strong_hits >= 3 (and not INCLUDE)
+  EXCLUDE    : everything else
+  For each BORDERLINE file, print only its headings (lines starting with #) and decide INCLUDE or EXCLUDE
+  with a one-line reason. If headings are not enough, read at most the first 80 lines.
+  When in doubt, mark it REVIEW instead of guessing.
+
+Step 3 — Copy INCLUDE files to TARGET with their relative sub-paths. Do not copy REVIEW or EXCLUDE files.
+
+Step 4 — Write reports in REPORT_DIR:
+  - manifest.csv  : path, decision (INCLUDE/REVIEW/EXCLUDE), strong_hits, distinct_strong_terms, weak_hits,
+                    heading_match, top_terms, reason
+  - selection_summary.md : counts per decision, the INCLUDE list, the REVIEW list with reasons,
+                    and the 10 EXCLUDE files with the highest strong_hits (so I can check for misses).
+
+Step 5 — Verify and report back to me:
+  - number of .md files in SOURCE_LIB vs number copied into TARGET (they must match the INCLUDE count)
+  - confirm TARGET contains only .md files
+  - the REVIEW list for my decision
+Then STOP. Do not run graphify.
