@@ -1,84 +1,419 @@
+"""Validate a graphify graph.json against the collateral ontology (addendum rules).
 
----------------------------------------------------------------------------------------------------
-## DOMAIN ADDENDUM — Bank credit policies: products, collateral, valuation, guarantees, liens
-(Appended to extraction-spec.md. Where this addendum conflicts with the rules above, THIS ADDENDUM WINS,
-EXCEPT: keep the JSON envelope, the `coverage` object, the `source_file` verbatim rule, the
-`file_type` allowed values, and the requirement to write the result to CHUNK_PATH exactly as above.)
+Usage
+-----
+  python validate_graph.py --graph source/graphify-out/graph.json --source ./source
+  python validate_graph.py --graph graphify-out/graph.json --source ./source --out validation
 
-### A. Scope
-The files are bank credit risk policies. Extract ONLY content about loan/credit products, collateral,
-valuation, guarantees, liens/charges, and the rules that govern them. Skip data governance, ESG,
-incident reporting and general governance unless it directly sets a rule on the above.
-Work section by section through each file; do not stop after the first sections. Long LTV / haircut
-tables: create one Rule node per row.
+--source (optional but recommended) is the folder of policy .md files. With it, the script also
+checks that each Rule's `value` and each node/edge `evidence` quote really appear in the source text.
 
-### B. Node fields (add to every node, on top of the standard fields)
-- `file_type`: always "concept"
-- `entity_type`: exactly one of Product | CollateralType | Guarantee | Party | Metric | Rule | Section
-    Product = loan/credit facility type; CollateralType = kind of asset taken as security;
-    Guarantee = kind of guarantee; Party = role or organisation (valuer, panel, guarantor, committee);
-    Metric = measured quantity (LTV, appraised value, haircut); Rule = concrete requirement/limit/condition;
-    Section = the policy section a fact comes from.
-- `fibo_class`: one label from list C copied EXACTLY, or null
-- `fibo_match`: "exact" (same concept) | "broader" (label is a parent, e.g. HDB loan → mortgage loan) | null
-- `local_class`: one of list D when FIBO has no fit, else null
-- `aliases`: other names used for the same thing in the text
-- Rule nodes only: `rule_kind`, `value` (number/text exactly as written), `condition` (policy wording)
-- `source_location`: section/clause number as written (e.g. "§4.2.1")
-- `evidence`: verbatim quote of at most 30 words supporting the node
+Outputs (prefix set by --out, default "validation"):
+  <out>_report.md       human-readable summary with pass rates and examples
+  <out>_issues.csv      one row per issue: severity, check, item, detail, source_file
+  <out>_per_doc.csv     per-document stats (nodes by type, sections, rules, cross-doc links)
 
-### C. FIBO labels (closed list — never invent one)
-Collateral : collateral | physical collateral | non-physical collateral | collateral agreement | collateralized loan
-Valuation  : collateral valuation | appraisal | real property appraisal | appraised value | appraiser |
-             valuation terms | collateral value as of date | insufficient collateral value
-Ratios     : loan-to-value ratio | combined loan-to-value ratio
-Guarantees : guaranty | guarantor | joint guaranty | government guaranty | insurance-backed guaranty |
-             letter of credit guaranty | collateralized guaranty
-Liens      : lien record | primary lien position | subordinate lien position | negative pledge
-Mortgages  : mortgage | mortgage loan | open-end mortgage loan | closed-end mortgage loan | reverse mortgage loan |
-             mortgage modification
+Checks
+------
+  1  stats            node/edge counts, entity types, relations, confidence tags
+  2  schema           entity_type / relation / fibo_class / fibo_match / local_class / rule_kind in closed lists
+  3  domain_range     relation endpoints have the right entity types (e.g. is_collateralized_by: Product -> CollateralType)
+  4  rules            every Rule has value or condition; rule_kind set
+  5  sections         Section nodes per document, section numbers present, every node has defined_in -> Section
+  6  provenance       source_file / source_location / evidence present
+  7  integrity        dangling edges, self loops, duplicate edges
+  8  ids              id conventions (rule_*, sec_*, shared concepts without file stem)
+  9  duplicates       different nodes sharing a normalized label or alias
+  10 hubs             top-degree nodes and whether they are Section/document nodes
+  11 grounding        (needs --source) Rule values and evidence quotes found in the source text
+"""
+from __future__ import annotations
 
-Terminology (Singapore/UK policy wording → FIBO wording; keep policy wording in `label`):
-valuer/valuation → appraiser/appraisal (real property appraisal for property); guarantee → guaranty;
-first legal mortgage / first charge → primary lien position; second charge → subordinate lien position;
-security / secured by → collateral / is_collateralized_by; LTV / margin of finance → loan-to-value ratio.
+import argparse, csv, json, re, sys
+from collections import Counter, defaultdict
+from pathlib import Path
 
-### D. Local classes
-ValuerPanel, HDBLoan, PrivatePropertyLoan, PropertyType, Haircut, EligibleCollateral, RevaluationFrequency,
-PropertyInsurance, CreditFacility, ApprovalAuthority. Propose a new one only if none fits, prefixed "NEW:".
+# ── ontology (keep in sync with graphify_collateral_addendum_cli.md) ─────────────────────────
+ENTITY_TYPES = {"Product", "CollateralType", "Guarantee", "Party", "Metric", "Rule", "Section"}
+FIBO_LABELS = {
+    "collateral", "physical collateral", "non-physical collateral", "collateral agreement", "collateralized loan",
+    "collateral valuation", "appraisal", "real property appraisal", "appraised value", "appraiser",
+    "valuation terms", "collateral value as of date", "insufficient collateral value",
+    "loan-to-value ratio", "combined loan-to-value ratio",
+    "guaranty", "guarantor", "joint guaranty", "government guaranty", "insurance-backed guaranty",
+    "letter of credit guaranty", "collateralized guaranty",
+    "lien record", "primary lien position", "subordinate lien position", "negative pledge",
+    "mortgage", "mortgage loan", "open-end mortgage loan", "closed-end mortgage loan", "reverse mortgage loan",
+    "mortgage modification",
+}
+LOCAL_CLASSES = {"ValuerPanel", "HDBLoan", "PrivatePropertyLoan", "PropertyType", "Haircut", "EligibleCollateral",
+                 "RevaluationFrequency", "PropertyInsurance", "CreditFacility", "ApprovalAuthority"}
+RULE_KINDS = {"LTVLimit", "ValuationFrequency", "ValuerEligibility", "HaircutRule", "CollateralEligibility",
+              "LienRequirement", "InsuranceRequirement", "GuaranteeRequirement", "ApprovalRequirement",
+              "Exception", "Other"}
+ANY = None
+DOMAIN_RANGE = {  # relation: (allowed source types, allowed target types); None = any
+    "is_collateralized_by": ({"Product"}, {"CollateralType"}),
+    "is_evaluated_by":      ({"CollateralType"}, {"Party"}),
+    "has_appraiser":        ({"Rule", "CollateralType"}, {"Party"}),
+    "is_guaranteed_by":     ({"Product"}, {"Guarantee"}),
+    "has_guarantor":        ({"Guarantee"}, {"Party"}),
+    "has_lien_position":    ({"Product", "CollateralType"}, {"Metric", "Rule"}),
+    "applies_to":           ({"Rule"}, {"Product", "CollateralType", "Guarantee", "Party"}),
+    "sets_limit_on":        ({"Rule"}, {"Metric"}),
+    "requires":             ({"Rule"}, ANY),
+    "approved_by":          ({"Rule", "Product"}, {"Party"}),
+    "member_of":            ({"Party"}, {"Party"}),
+    "exception_to":         ({"Rule"}, {"Rule"}),
+    "subtype_of":           (ANY, ANY),  # same-type check done separately
+    "defined_in":           (ENTITY_TYPES - {"Section"}, {"Section"}),
+    "references_policy":    ({"Section"}, ANY),
+}
+RELATIONS = set(DOMAIN_RANGE)
+SHARED_TYPES = {"Product", "CollateralType", "Guarantee", "Party", "Metric"}
 
-### E. Rule kinds
-LTVLimit | ValuationFrequency | ValuerEligibility | HaircutRule | CollateralEligibility | LienRequirement |
-InsuranceRequirement | GuaranteeRequirement | ApprovalRequirement | Exception | Other
 
-### F. Relations (REPLACES the relation list above for these files)
-is_collateralized_by (Product→CollateralType) | is_evaluated_by (CollateralType→Party) |
-has_appraiser (Rule/CollateralType→Party) | is_guaranteed_by (Product→Guarantee) |
-has_guarantor (Guarantee→Party) | has_lien_position (Product/CollateralType→Metric or Rule) |
-applies_to (Rule→Product/CollateralType/Guarantee/Party) | sets_limit_on (Rule→Metric) |
-requires (Rule→anything) | approved_by (Rule/Product→Party) | member_of (Party→Party) |
-exception_to (Rule→Rule) | subtype_of (specific→general, same entity_type) |
-defined_in (any non-Section node→Section) | references_policy (Section→other policy/section named in text)
-Every non-Section node MUST have a defined_in edge. Add `evidence` (≤30 words verbatim) to every edge.
+# ── helpers ───────────────────────────────────────────────────────────────────
+def norm(s) -> str:
+    words = re.sub(r"[^a-z0-9%]+", " ", str(s or "").lower()).split()
+    out = []
+    for w in words:  # light singularisation so "fixed deposits" == "fixed deposit"
+        if len(w) > 4 and w.endswith("ies"):
+            w = w[:-3] + "y"
+        elif len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+            w = w[:-1]
+        out.append(w)
+    return " ".join(out)
 
-### G. Node IDs (REPLACES the node-ID rule above for these files)
-- Shared concepts (Product, CollateralType, Guarantee, Party, Metric): snake_case of the canonical concept
-  WITHOUT file name, so the same concept in different policies gets the same id
-  (e.g. "residential_property", "approved_valuer_panel", "loan_to_value_ratio").
-- Rule: "rule_" + snake_case short label + "_" + section number with dots as underscores
-  (e.g. "rule_ltv_cap_second_housing_loan_4_2_1").
-- Section: "sec_" + file stem + "_" + section number (e.g. "sec_credit_policy_housing_4_2_1").
+def squash(s) -> str:
+    return re.sub(r"\s+", " ", str(s or "")).strip().lower()
 
-### H. Example (one clause; source_file shortened here for readability — use the FILE_LIST path verbatim)
-Text (§4.2.1): "For a second housing loan, the loan-to-value ratio shall not exceed 45%. The property shall be
-valued by a valuer on the Bank's Approved Valuer Panel prior to drawdown."
-Nodes: sec_credit_policy_housing_4_2_1 (Section) · second_housing_loan (Product, fibo_class "mortgage loan",
-fibo_match "broader") · loan_to_value_ratio (Metric, "loan-to-value ratio", exact, aliases ["LTV"]) ·
-rule_ltv_cap_second_housing_loan_4_2_1 (Rule, rule_kind LTVLimit, value "45%", condition "second housing loan") ·
-approved_valuer_panel (Party, local_class ValuerPanel) · valuer (Party, "appraiser", exact) ·
-rule_valuation_before_drawdown_4_2_1 (Rule, ValuerEligibility, condition "prior to drawdown")
-Edges: rule_ltv…→loan_to_value_ratio sets_limit_on EXTRACTED 1.0 · rule_ltv…→second_housing_loan applies_to
-EXTRACTED 1.0 · rule_valuation…→approved_valuer_panel requires EXTRACTED 1.0 · valuer→approved_valuer_panel
-member_of EXTRACTED 1.0 · rule_valuation…→second_housing_loan applies_to INFERRED 0.8 · every non-Section
-node → sec_credit_policy_housing_4_2_1 defined_in EXTRACTED 1.0
----------------------------------------------------------------------------------------------------
+def stem(path: str) -> str:
+    return Path(str(path or "")).stem
+
+class Issues:
+    def __init__(self):
+        self.rows = []
+        self.by_check = Counter()
+    def add(self, severity, check, item, detail, source_file=""):
+        self.rows.append({"severity": severity, "check": check, "item": item, "detail": detail,
+                          "source_file": source_file})
+        self.by_check[(check, severity)] += 1
+
+
+def load(path):
+    d = json.load(open(path, encoding="utf-8"))
+    if isinstance(d.get("graph"), dict) and "nodes" in d["graph"]:
+        d = d["graph"]
+    return d.get("nodes", []), (d.get("links") or d.get("edges") or [])
+
+
+def load_sources(src_dir: str | None):
+    """Map several keys (full path, relative path, basename, stem) -> normalized text."""
+    if not src_dir:
+        return {}
+    texts = {}
+    root = Path(src_dir)
+    for f in root.rglob("*.md"):
+        t = squash(f.read_text(encoding="utf-8", errors="replace"))
+        for k in {str(f), str(f.resolve()), str(f.relative_to(root)), f.name, f.stem}:
+            texts[k] = t
+    return texts
+
+def find_text(texts, source_file):
+    if not texts or not source_file:
+        return None
+    sf = str(source_file)
+    for k in (sf, Path(sf).name, Path(sf).stem):
+        if k in texts:
+            return texts[k]
+    return None
+
+
+# ── main ──────────────────────────────────────────────────────────────────────
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--graph", required=True)
+    ap.add_argument("--source", help="folder with the policy .md files (enables grounding checks)")
+    ap.add_argument("--out", default="validation")
+    ap.add_argument("--examples", type=int, default=8, help="examples per check in the report")
+    a = ap.parse_args()
+
+    nodes, edges = load(a.graph)
+    texts = load_sources(a.source)
+    iss = Issues()
+    by_id = {n.get("id"): n for n in nodes}
+    etype = {nid: n.get("entity_type") for nid, n in by_id.items()}
+    sfile = {nid: str(n.get("source_file") or "") for nid, n in by_id.items()}
+    report = []
+
+    # 1 stats ------------------------------------------------------------------
+    types = Counter(n.get("entity_type") or "(none)" for n in nodes)
+    rels = Counter(e.get("relation") or "(none)" for e in edges)
+    conf = Counter(e.get("confidence") or "(none)" for e in edges)
+    report += ["# Graph validation report", "",
+               f"Graph: `{a.graph}`  ·  nodes **{len(nodes)}**  ·  edges **{len(edges)}**"
+               + (f"  ·  source docs found **{len({v for v in texts.values()})}**" if texts else ""), "",
+               "## 1. Stats", "",
+               "Entity types: " + ", ".join(f"{k} {v}" for k, v in types.most_common()), "",
+               "Relations: " + ", ".join(f"{k} {v}" for k, v in rels.most_common()), "",
+               "Confidence: " + ", ".join(f"{k} {v}" for k, v in conf.most_common()), ""]
+
+    # 2 schema -----------------------------------------------------------------
+    for n in nodes:
+        nid, t, sf = n.get("id"), n.get("entity_type"), str(n.get("source_file") or "")
+        if t is None:
+            iss.add("warn", "schema.no_entity_type", nid, f"label={n.get('label')!r} file_type={n.get('file_type')}", sf)
+        elif t not in ENTITY_TYPES:
+            iss.add("error", "schema.entity_type", nid, f"entity_type={t!r}", sf)
+        fc = n.get("fibo_class")
+        if fc and fc not in FIBO_LABELS:
+            iss.add("error", "schema.fibo_class", nid, f"fibo_class={fc!r} not in FIBO list", sf)
+        fm = n.get("fibo_match")
+        if fc and fm not in ("exact", "broader"):
+            iss.add("warn", "schema.fibo_match", nid, f"fibo_class set but fibo_match={fm!r}", sf)
+        if fm in ("exact", "broader") and not fc:
+            iss.add("warn", "schema.fibo_match", nid, f"fibo_match={fm!r} but fibo_class empty", sf)
+        lc = n.get("local_class")
+        if lc and lc not in LOCAL_CLASSES:
+            sev = "info" if str(lc).startswith("NEW:") else "error"
+            iss.add(sev, "schema.local_class", nid, f"local_class={lc!r}", sf)
+        rk = n.get("rule_kind")
+        if rk and rk not in RULE_KINDS:
+            iss.add("error", "schema.rule_kind", nid, f"rule_kind={rk!r}", sf)
+    for e in edges:
+        r = e.get("relation")
+        if r not in RELATIONS:
+            iss.add("warn", "schema.relation", f"{e.get('source')} -[{r}]-> {e.get('target')}",
+                    "relation not in ontology list (may be graphify-generated)", str(e.get("source_file") or ""))
+
+    # 3 domain / range ---------------------------------------------------------
+    dr_ok = dr_total = 0
+    for e in edges:
+        r, s, t = e.get("relation"), e.get("source"), e.get("target")
+        if r not in DOMAIN_RANGE or s not in by_id or t not in by_id:
+            continue
+        dom, rng = DOMAIN_RANGE[r]
+        ts, tt = etype.get(s), etype.get(t)
+        dr_total += 1
+        ok = (dom is None or ts in dom) and (rng is None or tt in rng)
+        if r == "subtype_of" and ts and tt and ts != tt:
+            ok = False
+        if ok:
+            dr_ok += 1
+            continue
+        rev = (dom is None or tt in dom) and (rng is None or ts in rng)
+        sev = "warn" if rev else "error"
+        detail = f"{ts} -[{r}]-> {tt}" + ("  (would be valid reversed)" if rev else "")
+        iss.add(sev, "domain_range", f"{s} -[{r}]-> {t}", detail, str(e.get("source_file") or ""))
+
+    # 4 rules ------------------------------------------------------------------
+    rules = [n for n in nodes if n.get("entity_type") == "Rule"]
+    for n in rules:
+        if not n.get("value") and not n.get("condition"):
+            iss.add("warn", "rules.empty", n["id"], f"Rule has neither value nor condition: {n.get('label')!r}",
+                    sfile[n["id"]])
+        if not n.get("rule_kind"):
+            iss.add("warn", "rules.no_kind", n["id"], "rule_kind missing", sfile[n["id"]])
+    rule_has_target = defaultdict(bool)
+    for e in edges:
+        if e.get("relation") in ("applies_to", "sets_limit_on", "requires") and etype.get(e.get("source")) == "Rule":
+            rule_has_target[e["source"]] = True
+    for n in rules:
+        if not rule_has_target[n["id"]]:
+            iss.add("warn", "rules.orphan", n["id"], "Rule has no applies_to / sets_limit_on / requires edge",
+                    sfile[n["id"]])
+
+    # 5 sections ---------------------------------------------------------------
+    sections = [n for n in nodes if n.get("entity_type") == "Section"]
+    secs_per_doc = Counter(sfile[n["id"]] for n in sections)
+    for n in sections:
+        loc = str(n.get("source_location") or "")
+        if not re.search(r"\d", loc):
+            iss.add("warn", "sections.no_number", n["id"], f"source_location={loc!r}", sfile[n["id"]])
+    defined = defaultdict(list)
+    for e in edges:
+        if e.get("relation") == "defined_in":
+            defined[e.get("source")].append(e.get("target"))
+    for n in nodes:
+        if n.get("entity_type") in ENTITY_TYPES - {"Section"} and not defined.get(n["id"]):
+            iss.add("warn", "sections.no_defined_in", n["id"], f"{n.get('entity_type')} without defined_in edge",
+                    sfile[n["id"]])
+    docs = sorted({sfile[n["id"]] for n in nodes if sfile[n["id"]]})
+    for d in docs:
+        if secs_per_doc[d] <= 1:
+            iss.add("error", "sections.doc_level", d,
+                    f"only {secs_per_doc[d]} Section node(s) for this document -> sections are not per clause", d)
+
+    # 6 provenance -------------------------------------------------------------
+    for n in nodes:
+        if n.get("entity_type") is None:
+            continue
+        missing = [k for k in ("source_file", "source_location", "evidence") if not n.get(k)]
+        if missing:
+            iss.add("info", "provenance.node", n["id"], "missing " + ", ".join(missing), sfile.get(n["id"], ""))
+    for e in edges:
+        if e.get("relation") in RELATIONS and not e.get("evidence"):
+            iss.add("info", "provenance.edge", f"{e.get('source')} -[{e.get('relation')}]-> {e.get('target')}",
+                    "missing evidence", str(e.get("source_file") or ""))
+
+    # 7 integrity --------------------------------------------------------------
+    seen = Counter()
+    for e in edges:
+        s, t, r = e.get("source"), e.get("target"), e.get("relation")
+        if s not in by_id or t not in by_id:
+            iss.add("error", "integrity.dangling", f"{s} -[{r}]-> {t}",
+                    "endpoint missing: " + ", ".join(x for x in (s, t) if x not in by_id), str(e.get("source_file") or ""))
+        if s == t:
+            iss.add("warn", "integrity.self_loop", f"{s} -[{r}]-> {t}", "self loop", str(e.get("source_file") or ""))
+        seen[(s, r, t)] += 1
+    for (s, r, t), c in seen.items():
+        if c > 1:
+            iss.add("info", "integrity.duplicate_edge", f"{s} -[{r}]-> {t}", f"{c} copies")
+
+    # 8 ids --------------------------------------------------------------------
+    doc_stems = {stem(d).lower() for d in docs}
+    for n in nodes:
+        nid, t = str(n.get("id")), n.get("entity_type")
+        if t == "Rule" and not nid.startswith("rule_"):
+            iss.add("info", "ids.rule", nid, "Rule id should start with rule_", sfile[nid])
+        if t == "Section" and not nid.startswith("sec_"):
+            iss.add("info", "ids.section", nid, "Section id should start with sec_", sfile[nid])
+        low = nid.lower()
+        if t in SHARED_TYPES and any(low.startswith(s + "_") or low.endswith("_" + s) for s in doc_stems if s):
+            iss.add("warn", "ids.file_stem", nid, "shared concept id contains a file name -> will not merge across docs",
+                    sfile[nid])
+
+    # 9 duplicates -------------------------------------------------------------
+    keymap = defaultdict(set)
+    for n in nodes:
+        if n.get("entity_type") not in SHARED_TYPES:
+            continue
+        for k in [n.get("label"), *(n.get("aliases") or [])]:
+            k2 = norm(k)
+            if len(k2) >= 3:
+                keymap[k2].add(n["id"])
+    reported = set()
+    for k, ids in keymap.items():
+        if len(ids) > 1:
+            key = tuple(sorted(ids))
+            if key in reported:
+                continue
+            reported.add(key)
+            iss.add("warn", "duplicates", " | ".join(key), f"share label/alias {k!r}")
+
+    # 10 hubs ------------------------------------------------------------------
+    deg = Counter()
+    for e in edges:
+        deg[e.get("source")] += 1; deg[e.get("target")] += 1
+    hubs = deg.most_common(15)
+    hub_lines = []
+    for nid, d in hubs:
+        n = by_id.get(nid, {})
+        t = n.get("entity_type")
+        flag = "  ← section/document hub" if t == "Section" else ("  ← untyped node" if t is None else "")
+        hub_lines.append(f"| {n.get('label', nid)} | {t} | {d} |{flag}")
+        if flag:
+            iss.add("info", "hubs.section", nid, f"degree {d}, entity_type={t}", sfile.get(nid, ""))
+
+    # 11 grounding -------------------------------------------------------------
+    g_val = g_val_ok = g_ev = g_ev_ok = 0
+    if texts:
+        for n in rules:
+            txt = find_text(texts, n.get("source_file"))
+            v = n.get("value")
+            if txt is None or not v:
+                continue
+            g_val += 1
+            if squash(v) in txt:
+                g_val_ok += 1
+            else:
+                iss.add("error", "grounding.value", n["id"], f"value {v!r} not found in source text", sfile[n["id"]])
+        items = [("node", n["id"], n.get("source_file"), n.get("evidence")) for n in nodes] + \
+                [("edge", f"{e.get('source')} -[{e.get('relation')}]-> {e.get('target')}", e.get("source_file"),
+                  e.get("evidence")) for e in edges]
+        for kind, item, sf, ev in items:
+            txt = find_text(texts, sf)
+            if txt is None or not ev:
+                continue
+            g_ev += 1
+            q = squash(ev).strip("\"'“”‘’. ")
+            if q and (q in txt or q[: max(20, len(q) // 2)] in txt):
+                g_ev_ok += 1
+            else:
+                iss.add("warn", "grounding.evidence", item, f"{kind} evidence not found verbatim: {str(ev)[:80]!r}",
+                        str(sf or ""))
+
+    # per-document table -------------------------------------------------------
+    per_doc = defaultdict(lambda: Counter())
+    for n in nodes:
+        per_doc[sfile[n["id"]] or "(no source_file)"][n.get("entity_type") or "(none)"] += 1
+    cross = Counter()
+    for e in edges:
+        s, t = e.get("source"), e.get("target")
+        if s in by_id and t in by_id and sfile[s] and sfile[t] and sfile[s] != sfile[t]:
+            cross[sfile[s]] += 1; cross[sfile[t]] += 1
+    # nodes shared by several docs (same canonical id referenced from several files)
+    files_per_node = defaultdict(set)
+    for e in edges:
+        f = str(e.get("source_file") or "")
+        if f:
+            files_per_node[e.get("source")].add(f); files_per_node[e.get("target")].add(f)
+    shared_nodes = sum(1 for nid, fs in files_per_node.items() if len(fs) > 1 and etype.get(nid) in SHARED_TYPES)
+
+    with open(f"{a.out}_per_doc.csv", "w", newline="", encoding="utf-8-sig") as f:
+        cols = ["source_file", "nodes", *sorted(ENTITY_TYPES), "(none)", "cross_doc_edges"]
+        w = csv.writer(f); w.writerow(cols)
+        for d, c in sorted(per_doc.items(), key=lambda kv: -sum(kv[1].values())):
+            w.writerow([d, sum(c.values()), *[c.get(t, 0) for t in sorted(ENTITY_TYPES)], c.get("(none)", 0), cross[d]])
+
+    with open(f"{a.out}_issues.csv", "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=["severity", "check", "item", "detail", "source_file"])
+        w.writeheader(); w.writerows(sorted(iss.rows, key=lambda r: ({"error": 0, "warn": 1, "info": 2}[r["severity"]], r["check"])))
+
+    # report -------------------------------------------------------------------
+    def pct(x, y):
+        return f"{100 * x / y:.0f}%" if y else "n/a"
+    typed = sum(1 for n in nodes if n.get("entity_type") in ENTITY_TYPES)
+    rel_ok = sum(1 for e in edges if e.get("relation") in RELATIONS)
+    fibo_nodes = sum(1 for n in nodes if n.get("fibo_class"))
+    fibo_ok = sum(1 for n in nodes if n.get("fibo_class") in FIBO_LABELS)
+    rules_complete = sum(1 for n in rules if n.get("value") or n.get("condition"))
+    with_def = sum(1 for n in nodes if n.get("entity_type") in ENTITY_TYPES - {"Section"} and defined.get(n["id"]))
+    non_sec = sum(1 for n in nodes if n.get("entity_type") in ENTITY_TYPES - {"Section"})
+    report += ["## Scorecard", "", "| Check | Result |", "|---|---|",
+               f"| Nodes with a valid entity_type | {typed}/{len(nodes)} ({pct(typed, len(nodes))}) |",
+               f"| Edges with an ontology relation | {rel_ok}/{len(edges)} ({pct(rel_ok, len(edges))}) |",
+               f"| Domain/range correct | {dr_ok}/{dr_total} ({pct(dr_ok, dr_total)}) |",
+               f"| fibo_class values in FIBO list | {fibo_ok}/{fibo_nodes} ({pct(fibo_ok, fibo_nodes)}) |",
+               f"| Rules with value or condition | {rules_complete}/{len(rules)} ({pct(rules_complete, len(rules))}) |",
+               f"| Non-section nodes with defined_in | {with_def}/{non_sec} ({pct(with_def, non_sec)}) |",
+               f"| Section nodes / documents | {len(sections)} / {len(docs)} (avg {len(sections) / max(len(docs), 1):.1f} per doc) |",
+               f"| Shared concepts used by 2+ docs | {shared_nodes} |",
+               f"| Edges crossing documents | {sum(cross.values()) // 2} |"]
+    if texts:
+        report += [f"| Rule values found in source text | {g_val_ok}/{g_val} ({pct(g_val_ok, g_val)}) |",
+                   f"| Evidence quotes found in source text | {g_ev_ok}/{g_ev} ({pct(g_ev_ok, g_ev)}) |"]
+    report += ["", "## Issues by check", "", "| Check | error | warn | info |", "|---|---|---|---|"]
+    checks = sorted({c for c, _ in iss.by_check})
+    for c in checks:
+        report.append(f"| {c} | {iss.by_check[(c, 'error')]} | {iss.by_check[(c, 'warn')]} | {iss.by_check[(c, 'info')]} |")
+    report += ["", "## Top hubs", "", "| Node | entity_type | degree |", "|---|---|---|", *hub_lines, ""]
+    report += ["## Examples (first few per check, errors and warnings)", ""]
+    shown = Counter()
+    for r in sorted(iss.rows, key=lambda r: ({"error": 0, "warn": 1, "info": 2}[r["severity"]], r["check"])):
+        if r["severity"] == "info" or shown[r["check"]] >= a.examples:
+            continue
+        shown[r["check"]] += 1
+        report.append(f"- **{r['check']}** ({r['severity']}) `{r['item']}` — {r['detail']}")
+    Path(f"{a.out}_report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+
+    # console summary
+    sev = Counter(r["severity"] for r in iss.rows)
+    print("\n".join(l for l in report if l.startswith("| ") and "---" not in l and "Check |" not in l and "Node |" not in l)[:4000])
+    print(f"\nIssues: {sev.get('error', 0)} errors, {sev.get('warn', 0)} warnings, {sev.get('info', 0)} info")
+    print(f"Wrote {a.out}_report.md, {a.out}_issues.csv, {a.out}_per_doc.csv")
+
+
+if __name__ == "__main__":
+    main()
