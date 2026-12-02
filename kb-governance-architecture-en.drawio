@@ -1,0 +1,313 @@
+<mxfile host="app.diagrams.net" type="device" version="24.7.17">
+  <diagram name="Governance Architecture" id="governance-architecture">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1180" pageHeight="1739" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" value="&lt;b&gt;Enterprise Knowledge Base · Governance &amp;amp; Control Platform&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=20;fontColor=#1c2433;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1100" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="Three-tier split: Frontend / Backend / Algorithm. Parsing, OCR, chunking, embedding and retrieval execution sit in the algorithm tier. Permission resolution and metadata injection sit in the backend." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="20" y="44" width="1120" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="92" width="18" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="Confirmed" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="44" y="86" width="170" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbefe0;strokeColor=#b45f06;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="128.5" y="92" width="18" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="Added / to be designed" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="152.5" y="86" width="170" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=center;verticalAlign=middle;spacing=6;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
+          <mxGeometry x="321.5" y="92" width="18" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="Phase 2" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="345.5" y="86" width="170" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbe9e7;strokeColor=#b3261e;fontSize=12;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="417.0" y="92" width="18" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="Emergency kill switch" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="441.0" y="86" width="170" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="&lt;b&gt;TIER RESPONSIBILITIES (SWIMLANES)&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="20" y="122" width="500" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="&lt;b&gt;Frontend UI&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px'&gt;Upload · approval · permission admin · consoles&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e6ecf5;strokeColor=#2b4c7e;fontSize=12;align=left;verticalAlign=middle;spacing=6;fontColor=#2b4c7e;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="130" y="150" width="335" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="&lt;b&gt;Backend&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px'&gt;Auth · workflow · metadata · audit&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e5f0e8;strokeColor=#3d6b4f;fontSize=12;align=left;verticalAlign=middle;spacing=6;fontColor=#3d6b4f;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="475" y="150" width="335" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="&lt;b&gt;Algorithm&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px'&gt;Parsing · vectors · retrieval · LLM&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efe8f5;strokeColor=#6b4a8a;fontSize=12;align=left;verticalAlign=middle;spacing=6;fontColor=#6b4a8a;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="820" y="150" width="335" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="&lt;b&gt;Ingestion&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="20" y="214" width="105" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#2b4c7e;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="130" y="208" width="335" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="&lt;b&gt;Document upload&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Single file / batch&lt;br&gt;• Document tagging&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="140" y="218" width="315" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="&lt;b&gt;Review &amp;amp; edit metadata&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Shows AI classification suggestion and PII results&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="140" y="282" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="&lt;b&gt;Submit / manager approval&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="140" y="332" width="315" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#3d6b4f;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="475" y="208" width="335" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="&lt;b&gt;Case management&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Case state machine + async job scheduling&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="218" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="&lt;b&gt;Maker-checker engine&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Reject / return for changes&lt;br&gt;• Enforce maker ≠ checker&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="268" width="315" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="&lt;b&gt;Document lifecycle&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Expiry, periodic review, retirement&lt;br&gt;• Version rollback&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbefe0;strokeColor=#b45f06;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="332" width="315" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="&lt;b&gt;SharePoint / Confluence sync&lt;/b&gt; &lt;font style='font-size:9px;color:#b45f06'&gt;[P2]&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Source ACL → tag mapping&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;dashed=1;dashPattern=6 4;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="396" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#6b4a8a;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="208" width="335" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="&lt;b&gt;Parsing / OCR&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="218" width="315" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" value="&lt;b&gt;Chunking / Embedding&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Permission metadata written into each chunk&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="254" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" value="&lt;b&gt;Classification suggestion · PII detection&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Results returned to the backend; advisory only&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="304" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" value="&lt;b&gt;Embedding version management&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Model upgrade triggers full re-index&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbefe0;strokeColor=#b45f06;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="354" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" value="&lt;b&gt;Storage&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="20" y="464" width="105" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#2b4c7e;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="130" y="458" width="335" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" value="—" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#9aa3b2;" vertex="1" parent="1">
+          <mxGeometry x="144" y="468" width="40" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#3d6b4f;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="475" y="458" width="335" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" value="&lt;b&gt;Document store + metadata DB&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• All versions of source documents&lt;br&gt;• Department / classification / function / region&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="468" width="315" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" value="&lt;b&gt;Permission master data&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Permission settings for users and downstream apps&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="532" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#6b4a8a;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="458" width="335" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="c38" value="&lt;b&gt;Vector index&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Every chunk carries permission tags&lt;br&gt;• Tenant isolation strategy&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="468" width="315" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c39" value="&lt;b&gt;Serving&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="20" y="600" width="105" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c40" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#2b4c7e;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="130" y="594" width="335" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="c41" value="&lt;b&gt;Exit 1 · Chatbot UI&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• SSO login; passes user identity&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="140" y="604" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c42" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#3d6b4f;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="475" y="594" width="335" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="c43" value="&lt;b&gt;Read service (deployed separately)&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• High concurrency · horizontally scalable&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="604" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c44" value="&lt;b&gt;Permission resolution + metadata injection&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Effective permissions = app ceiling ∩ user permissions&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="654" width="315" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="c45" value="&lt;b&gt;Permission-aware cache&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Cache key includes a permission fingerprint&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbefe0;strokeColor=#b45f06;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="734" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c46" value="&lt;b&gt;Exit 2 · API gateway&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• App JWT authentication&lt;br&gt;• On-behalf-of user identity [NEW]&lt;br&gt;• Rate limits / quotas [NEW]&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="784" width="315" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c47" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#6b4a8a;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="594" width="335" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="c48" value="&lt;b&gt;Filtered retrieval&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Pre-filter by injected metadata&lt;br&gt;• Refuse to run without filter conditions [NEW]&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="604" width="315" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c49" value="&lt;b&gt;LLM routing (by classification)&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• On-prem LLM cluster / AWS&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbefe0;strokeColor=#b45f06;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="668" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c50" value="&lt;b&gt;Guardrails&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Second-pass PII filtering on output&lt;br&gt;• Answer classification = highest source classification&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbefe0;strokeColor=#b45f06;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="718" width="315" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c51" value="&lt;b&gt;Governance&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=12;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="20" y="880" width="105" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c52" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#2b4c7e;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="130" y="874" width="335" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="c53" value="&lt;b&gt;Permission admin console&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Requests and changes for users / downstream apps&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="140" y="884" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c54" value="&lt;b&gt;Usage logs / statistics dashboard&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="140" y="934" width="315" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c55" value="&lt;b&gt;Kill switch console&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbe9e7;strokeColor=#b3261e;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="140" y="970" width="315" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c56" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#3d6b4f;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="475" y="874" width="335" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="c57" value="&lt;b&gt;Maker-checker for permission changes&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• On approval, invalidate tokens / cache&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="884" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c58" value="&lt;b&gt;Audit log / tracing&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Traceable to chunk + document version [NEW]&lt;br&gt;• Tamper-proof [NEW]&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="934" width="315" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c59" value="&lt;b&gt;Kill switch execution&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Circuit-break exits, purge cache&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbe9e7;strokeColor=#b3261e;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="485" y="998" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c60" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeColor=#6b4a8a;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="874" width="335" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="c61" value="&lt;b&gt;Quality evaluation&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Evaluation sets, retrieval hit rate&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbefe0;strokeColor=#b45f06;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="884" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c62" value="&lt;b&gt;Kill switch execution&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Mask chunks / take index offline&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbe9e7;strokeColor=#b3261e;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="934" width="315" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c63" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#d5dae3;fontSize=12;align=center;verticalAlign=middle;spacing=6;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1074" width="1135" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="c64" value="&lt;b&gt;AUTHORIZATION CHAIN (AT QUERY TIME)&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="34" y="1082" width="500" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c65" value="&lt;font style='font-size:10px;color:#2b4c7e'&gt;Frontend / downstream app&lt;/font&gt;&lt;br&gt;Sends SSO token or app JWT (with on-behalf-of user)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e6ecf5;strokeColor=#2b4c7e;fontSize=11;align=left;verticalAlign=middle;spacing=6;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="34" y="1110" width="196" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="c66" value="&lt;font style='font-size:10px;color:#3d6b4f'&gt;Backend&lt;/font&gt;&lt;br&gt;Validates token; looks up department / classification / function / region from permission master data, server-side" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e5f0e8;strokeColor=#3d6b4f;fontSize=11;align=left;verticalAlign=middle;spacing=6;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="256" y="1110" width="196" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="c67" value="&lt;font style='font-size:10px;color:#3d6b4f'&gt;Backend&lt;/font&gt;&lt;br&gt;Computes effective permissions, builds filter metadata, injects it into the retrieval request" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e5f0e8;strokeColor=#3d6b4f;fontSize=11;align=left;verticalAlign=middle;spacing=6;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="478" y="1110" width="196" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="c68" value="&lt;font style='font-size:10px;color:#6b4a8a'&gt;Algorithm&lt;/font&gt;&lt;br&gt;Pre-filtered retrieval by metadata, calls LLM, returns answer + citations" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#efe8f5;strokeColor=#6b4a8a;fontSize=11;align=left;verticalAlign=middle;spacing=6;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="700" y="1110" width="196" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="c69" value="&lt;font style='font-size:10px;color:#3d6b4f'&gt;Backend&lt;/font&gt;&lt;br&gt;Writes audit record, returns response" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e5f0e8;strokeColor=#3d6b4f;fontSize=11;align=left;verticalAlign=middle;spacing=6;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="922" y="1110" width="196" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="c70" value="" style="html=1;rounded=1;endArrow=block;endFill=1;strokeColor=#5b6578;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="c65" target="c66">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c71" value="" style="html=1;rounded=1;endArrow=block;endFill=1;strokeColor=#5b6578;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="c66" target="c67">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c72" value="" style="html=1;rounded=1;endArrow=block;endFill=1;strokeColor=#5b6578;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="c67" target="c68">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c73" value="" style="html=1;rounded=1;endArrow=block;endFill=1;strokeColor=#5b6578;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="c68" target="c69">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c74" value="&lt;b&gt;&lt;font color='#b45f06'&gt;Key point:&lt;/font&gt;&lt;/b&gt; The frontend passes identity credentials only, never permission attributes. Department, classification and the rest are resolved server-side by the backend, so the frontend or a downstream app cannot forge them. The algorithm tier treats filter conditions as mandatory." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="34" y="1202" width="1100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c75" value="&lt;b&gt;MAKER-CHECKER COVERAGE&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;fontColor=#5b6578;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1269" width="500" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c76" value="&lt;b&gt;Object&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e5f0e8;strokeColor=#3d6b4f;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1295" width="300" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c77" value="&lt;b&gt;Maker&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e5f0e8;strokeColor=#3d6b4f;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1295" width="170" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c78" value="&lt;b&gt;Checker&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e5f0e8;strokeColor=#3d6b4f;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="490" y="1295" width="280" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c79" value="&lt;b&gt;On approval&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e5f0e8;strokeColor=#3d6b4f;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="770" y="1295" width="385" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c80" value="Document publish / metadata change" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1327" width="300" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c81" value="Uploader" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1327" width="170" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c82" value="Department manager" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="490" y="1327" width="280" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c83" value="Write to index, purge related cache" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="770" y="1327" width="385" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c84" value="User permission change" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1359" width="300" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c85" value="Tenant admin" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1359" width="170" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c86" value="Another tenant admin or manager" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="490" y="1359" width="280" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c87" value="Invalidate the user's tokens and cache" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="770" y="1359" width="385" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c88" value="Downstream app permission ceiling" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1391" width="300" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c89" value="App owner" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1391" width="170" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c90" value="Platform admin + data owner" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="490" y="1391" width="280" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c91" value="Re-issue JWT configuration, invalidate cache" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="770" y="1391" width="385" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c92" value="Kill switch release" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1423" width="300" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c93" value="Incident lead" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1423" width="170" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c94" value="Risk / security approver" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="490" y="1423" width="280" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c95" value="Staged recovery, post-incident review recorded" style="rounded=0;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="770" y="1423" width="385" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="c96" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fbe9e7;strokeColor=#b3261e;fontSize=12;align=center;verticalAlign=middle;spacing=6;strokeWidth=1.5;absoluteArcSize=1;arcSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1479" width="1135" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="c97" value="&lt;b&gt;&lt;font color='#b3261e'&gt;Kill switch · PII leak emergency response&lt;/font&gt;&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=13;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="34" y="1487" width="600" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c98" value="&lt;b&gt;Trigger: one person is enough&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• No maker-checker in an emergency; mandatory review afterwards&lt;br&gt;• Guardrail alerts can recommend a trigger&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="34" y="1519" width="270" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="c99" value="&lt;b&gt;Scope levels&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Single document / chunk&lt;br&gt;• Single downstream app&lt;br&gt;• Single tenant&lt;br&gt;• Global shutdown&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="313" y="1519" width="270" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="c100" value="&lt;b&gt;Actions&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Circuit-break exits with a standard message&lt;br&gt;• Purge cache&lt;br&gt;• Mask affected chunks in the index&lt;br&gt;• Freeze related audit logs for forensics&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="592" y="1519" width="270" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="c101" value="&lt;b&gt;Recovery&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:10px;color:#5b6578'&gt;• Release goes through maker-checker&lt;br&gt;• Regular drills to verify time-to-effect&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=12;align=left;verticalAlign=middle;spacing=6;spacingLeft=8;absoluteArcSize=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="871" y="1519" width="270" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="c102" value="&lt;b&gt;&lt;font color='#b45f06'&gt;Open question:&lt;/font&gt;&lt;/b&gt; the kill switch time-to-effect target (for example, all exits within 1 minute). This depends on every cache and read-service instance receiving the command in real time, so push it through a configuration centre rather than polling." style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#c9d0db;fontSize=11;align=left;verticalAlign=middle;spacing=6;strokeColor=#b45f06;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1669" width="1135" height="50" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
