@@ -1,0 +1,194 @@
+<style>
+.kbga{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#1c2433; --muted:#5b6578; --line:#d5dae3;
+  --fe:#2b4c7e; --fe-soft:#e6ecf5; --be:#3d6b4f; --be-soft:#e5f0e8; --al:#6b4a8a; --al-soft:#efe8f5;
+  --new:#b45f06; --new-soft:#fbefe0; --kill:#b3261e; --kill-soft:#fbe9e7;
+  --sans:"IBM Plex Sans","Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+.kbga{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;padding:20px;border-radius:8px;box-sizing:border-box}
+.kbga .wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.kbga header h1{font-size:1.5rem;margin:0;text-wrap:balance}
+.kbga header p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.kbga .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted)}
+.kbga .legend span{display:inline-flex;align-items:center;gap:6px}
+.kbga .sw{width:14px;height:10px;border-radius:2px;border:1.5px solid var(--line);background:var(--surface)}
+.kbga .sw.new{background:var(--new-soft);border-color:var(--new)}
+.kbga .sw.p2{border-style:dashed;border-color:var(--muted)}
+.kbga .sw.kill{background:var(--kill-soft);border-color:var(--kill)}
+.kbga h2.sec{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:700}
+.kbga .lanes-scroll{overflow-x:auto}
+.kbga .lanes{display:grid;grid-template-columns:96px repeat(3,minmax(220px,1fr));gap:8px;min-width:780px}
+.kbga .lanes .hd{font-weight:700;font-size:.85rem;padding:8px 10px;border-radius:6px;display:flex;flex-direction:column}
+.kbga .lanes .hd small{font-weight:400;font-size:.72rem;opacity:.85}
+.kbga .hd.fe{background:var(--fe-soft);color:var(--fe)}
+.kbga .hd.be{background:var(--be-soft);color:var(--be)}
+.kbga .hd.al{background:var(--al-soft);color:var(--al)}
+.kbga .stage{font-size:.78rem;font-weight:700;color:var(--muted);padding:10px 4px;letter-spacing:.04em}
+.kbga .cell{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kbga .cell.fe{border-top:3px solid var(--fe)}
+.kbga .cell.be{border-top:3px solid var(--be)}
+.kbga .cell.al{border-top:3px solid var(--al)}
+.kbga .it{font-size:.82rem;padding:5px 8px;border-radius:4px;border:1px solid var(--line)}
+.kbga .it b{font-weight:500}
+.kbga .it ul{margin:2px 0 0;padding-left:16px;color:var(--muted);font-size:.76rem}
+.kbga .it.new{background:var(--new-soft);border-color:var(--new)}
+.kbga .it.p2{border-style:dashed;color:var(--muted)}
+.kbga .it.kill{background:var(--kill-soft);border-color:var(--kill)}
+.kbga .tag{font-family:var(--mono);font-size:.66rem;padding:1px 5px;border-radius:3px;margin-left:4px;vertical-align:1px}
+.kbga .tag.n{background:var(--new);color:var(--surface)}
+.kbga .tag.p{border:1px dashed var(--muted);color:var(--muted)}
+.kbga .band{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.kbga .chain{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.kbga .step{flex:1 1 170px;min-width:0;border-radius:6px;padding:8px 10px;font-size:.82rem;border:1px solid var(--line)}
+.kbga .step .who{font-family:var(--mono);font-size:.7rem;display:block;margin-bottom:2px}
+.kbga .step.fe{background:var(--fe-soft)}
+.kbga .step.fe .who{color:var(--fe)}
+.kbga .step.be{background:var(--be-soft)}
+.kbga .step.be .who{color:var(--be)}
+.kbga .step.al{background:var(--al-soft)}
+.kbga .step.al .who{color:var(--al)}
+.kbga .chain .ar{align-self:center;color:var(--muted)}
+.kbga .note{font-size:.8rem;color:var(--muted);margin:10px 0 0}
+.kbga .note b{color:var(--new)}
+.kbga .mc{width:100%;border-collapse:collapse;font-size:.82rem;min-width:560px}
+.kbga .mc th,.kbga .mc td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.kbga .mc th{font-size:.74rem;color:var(--muted);font-weight:500;letter-spacing:.04em}
+.kbga .tbl{overflow-x:auto}
+.kbga .ks{background:var(--kill-soft);border:1.5px solid var(--kill);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.kbga .ks h2{margin:0;font-size:.9rem;color:var(--kill)}
+.kbga .ks .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.kbga .ks .it{background:var(--surface)}
+.kbga .callout{border-left:3px solid var(--new);background:var(--surface);padding:10px 12px;font-size:.85rem;border-radius:0 6px 6px 0}
+.kbga .callout b{color:var(--new)}
+.kbga h1,.kbga h2,.kbga p{margin-top:0}.kbga table{margin:0}.kbga ul{margin-bottom:0}
+</style>
+<div class="kbga">
+<div class="wrap">
+<header>
+  <h1>Enterprise Knowledge Base · Governance &amp; Control Platform</h1>
+  <p>Three-tier split: Frontend / Backend / Algorithm. Parsing, OCR, chunking, embedding and retrieval execution sit in the algorithm tier. Permission resolution and metadata injection sit in the backend.</p>
+</header>
+
+<div class="legend">
+  <span><i class="sw"></i>Confirmed</span>
+  <span><i class="sw new"></i>Added / to be designed</span>
+  <span><i class="sw p2"></i>Phase 2</span>
+  <span><i class="sw kill"></i>Emergency kill switch</span>
+</div>
+
+<section>
+<h2 class="sec">Tier responsibilities (swimlanes)</h2>
+<div class="lanes-scroll">
+<div class="lanes">
+  <div></div>
+  <div class="hd fe">Frontend UI<small>Upload · approval · permission admin · consoles</small></div>
+  <div class="hd be">Backend<small>Auth · workflow · metadata · audit</small></div>
+  <div class="hd al">Algorithm<small>Parsing · vectors · retrieval · LLM</small></div>
+
+  <div class="stage">Ingestion</div>
+  <div class="cell fe">
+    <div class="it"><b>Document upload</b><ul><li>Single file / batch</li><li>Document tagging</li></ul></div>
+    <div class="it"><b>Review &amp; edit metadata</b><ul><li>Shows AI classification suggestion and PII results</li></ul></div>
+    <div class="it"><b>Submit / manager approval</b></div>
+  </div>
+  <div class="cell be">
+    <div class="it"><b>Case management</b><ul><li>Case state machine + async job scheduling</li></ul></div>
+    <div class="it"><b>Maker-checker engine</b><ul><li>Reject / return for changes</li><li>Enforce maker ≠ checker</li></ul></div>
+    <div class="it new"><b>Document lifecycle</b><ul><li>Expiry, periodic review, retirement</li><li>Version rollback</li></ul></div>
+    <div class="it p2"><b>SharePoint / Confluence sync<span class="tag p">P2</span></b><ul><li>Source ACL → tag mapping</li></ul></div>
+  </div>
+  <div class="cell al">
+    <div class="it"><b>Parsing / OCR</b></div>
+    <div class="it"><b>Chunking / Embedding</b><ul><li>Permission metadata written into each chunk</li></ul></div>
+    <div class="it"><b>Classification suggestion · PII detection</b><ul><li>Results returned to the backend; advisory only</li></ul></div>
+    <div class="it new"><b>Embedding version management</b><ul><li>Model upgrade triggers full re-index</li></ul></div>
+  </div>
+
+  <div class="stage">Storage</div>
+  <div class="cell fe"><div class="it" style="color:var(--muted)">—</div></div>
+  <div class="cell be">
+    <div class="it"><b>Document store + metadata DB</b><ul><li>All versions of source documents</li><li>Department / classification / function / region</li></ul></div>
+    <div class="it"><b>Permission master data</b><ul><li>Permission settings for users and downstream apps</li></ul></div>
+  </div>
+  <div class="cell al">
+    <div class="it"><b>Vector index</b><ul><li>Every chunk carries permission tags</li><li>Tenant isolation strategy</li></ul></div>
+  </div>
+
+  <div class="stage">Serving</div>
+  <div class="cell fe">
+    <div class="it"><b>Exit 1 · Chatbot UI</b><ul><li>SSO login; passes user identity</li></ul></div>
+  </div>
+  <div class="cell be">
+    <div class="it"><b>Read service (deployed separately)</b><ul><li>High concurrency · horizontally scalable</li></ul></div>
+    <div class="it"><b>Permission resolution + metadata injection</b><ul><li>Effective permissions = app ceiling ∩ user permissions</li></ul></div>
+    <div class="it new"><b>Permission-aware cache</b><ul><li>Cache key includes a permission fingerprint</li></ul></div>
+    <div class="it"><b>Exit 2 · API gateway</b><ul><li>App JWT authentication</li><li>On-behalf-of user identity<span class="tag n">NEW</span></li><li>Rate limits / quotas<span class="tag n">NEW</span></li></ul></div>
+  </div>
+  <div class="cell al">
+    <div class="it"><b>Filtered retrieval</b><ul><li>Pre-filter by injected metadata</li><li>Refuse to run without filter conditions<span class="tag n">NEW</span></li></ul></div>
+    <div class="it new"><b>LLM routing (by classification)</b><ul><li>On-prem LLM cluster / AWS</li></ul></div>
+    <div class="it new"><b>Guardrails</b><ul><li>Second-pass PII filtering on output</li><li>Answer classification = highest source classification</li></ul></div>
+  </div>
+
+  <div class="stage">Governance</div>
+  <div class="cell fe">
+    <div class="it"><b>Permission admin console</b><ul><li>Requests and changes for users / downstream apps</li></ul></div>
+    <div class="it"><b>Usage logs / statistics dashboard</b></div>
+    <div class="it kill"><b>Kill switch console</b></div>
+  </div>
+  <div class="cell be">
+    <div class="it"><b>Maker-checker for permission changes</b><ul><li>On approval, invalidate tokens / cache</li></ul></div>
+    <div class="it"><b>Audit log / tracing</b><ul><li>Traceable to chunk + document version<span class="tag n">NEW</span></li><li>Tamper-proof<span class="tag n">NEW</span></li></ul></div>
+    <div class="it kill"><b>Kill switch execution</b><ul><li>Circuit-break exits, purge cache</li></ul></div>
+  </div>
+  <div class="cell al">
+    <div class="it new"><b>Quality evaluation</b><ul><li>Evaluation sets, retrieval hit rate</li></ul></div>
+    <div class="it kill"><b>Kill switch execution</b><ul><li>Mask chunks / take index offline</li></ul></div>
+  </div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<h2 class="sec">Authorization chain (at query time)</h2>
+<div class="chain">
+  <div class="step fe"><span class="who">Frontend / downstream app</span>Sends SSO token or app JWT (with on-behalf-of user)</div>
+  <div class="ar">→</div>
+  <div class="step be"><span class="who">Backend</span>Validates token; looks up department / classification / function / region from permission master data, <b>server-side</b></div>
+  <div class="ar">→</div>
+  <div class="step be"><span class="who">Backend</span>Computes effective permissions, builds filter metadata, injects it into the retrieval request</div>
+  <div class="ar">→</div>
+  <div class="step al"><span class="who">Algorithm</span>Pre-filtered retrieval by metadata, calls LLM, returns answer + citations</div>
+  <div class="ar">→</div>
+  <div class="step be"><span class="who">Backend</span>Writes audit record, returns response</div>
+</div>
+<p class="note"><b>Key point:</b> The frontend passes identity credentials only, never permission attributes. Department, classification and the rest are resolved server-side by the backend, so the frontend or a downstream app cannot forge them. The algorithm tier treats filter conditions as mandatory.</p>
+</section>
+
+<section class="band">
+<h2 class="sec">Maker-checker coverage</h2>
+<div class="tbl">
+<table class="mc">
+  <tr><th>Object</th><th>Maker</th><th>Checker</th><th>On approval</th></tr>
+  <tr><td>Document publish / metadata change</td><td>Uploader</td><td>Department manager</td><td>Write to index, purge related cache</td></tr>
+  <tr><td>User permission change</td><td>Tenant admin</td><td>Another tenant admin or manager</td><td>Invalidate the user's tokens and cache</td></tr>
+  <tr><td>Downstream app permission ceiling</td><td>App owner</td><td>Platform admin + data owner</td><td>Re-issue JWT configuration, invalidate cache</td></tr>
+  <tr><td>Kill switch release</td><td>Incident lead</td><td>Risk / security approver</td><td>Staged recovery, post-incident review recorded</td></tr>
+</table>
+</div>
+</section>
+
+<section class="ks">
+<h2>Kill switch · PII leak emergency response</h2>
+<div class="row">
+  <div class="it"><b>Trigger: one person is enough</b><ul><li>No maker-checker in an emergency; mandatory review afterwards</li><li>Guardrail alerts can recommend a trigger</li></ul></div>
+  <div class="it"><b>Scope levels</b><ul><li>Single document / chunk</li><li>Single downstream app</li><li>Single tenant</li><li>Global shutdown</li></ul></div>
+  <div class="it"><b>Actions</b><ul><li>Circuit-break exits with a standard message</li><li>Purge cache</li><li>Mask affected chunks in the index</li><li>Freeze related audit logs for forensics</li></ul></div>
+  <div class="it"><b>Recovery</b><ul><li>Release goes through maker-checker</li><li>Regular drills to verify time-to-effect</li></ul></div>
+</div>
+</section>
+
+<div class="callout"><b>Open question:</b> the kill switch time-to-effect target (for example, all exits within 1 minute). This depends on every cache and read-service instance receiving the command in real time, so push it through a configuration centre rather than polling.</div>
+</div>
+</div>
