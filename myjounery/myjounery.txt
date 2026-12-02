@@ -1,0 +1,113 @@
+下面按时间顺序整理我们这两天做的工作。
+
+背景和目标
+
+目标是给大约 150 份 risk policy 建知识图谱，用来做问答。在和 division head 的讨论里已经验证过，用 graphify 抽出来的图做问答，效果明显好于普通 RAG。后面的工作分两条线：一是提高抽取质量，二是和行业本体 FIBO 对接。
+
+一、理解 graphify 怎么抽取知识图谱
+
+方法：查官方文档，下载 graphify 0.9.123 的源码逐段阅读。
+结论：
+
+代码用 tree-sitter 做确定性解析；文档用 LLM 子 agent 抽取概念和关系。
+每条边标注 EXTRACTED（原文明确写的）、INFERRED（推断的）或 AMBIGUOUS（不确定的）。
+实体去重分三步：名字规范化后完全相同的直接合并；MinHash 加 Jaro-Winkler 算相似度；--dedup-llm 只处理相似度在 75–92 分之间的候选，所以 "CRC" 和 "Credit Risk Committee" 这种缩写合并不了。
+聚类用 Leiden，不用 embedding；缓存按文件内容和抽取 prompt 的哈希区分。
+二、全量 150 份的初步抽取和诊断
+
+方法：graphify 全量抽取，用自写的诊断脚本检查图的结构。
+
+第一版：1320 个节点、1078 条边。边比节点少，图是碎的，平均每份 policy 只抽了约 9 个节点。
+调整后：828 个节点、1131 条边、100 个社区。
+
+脚本：diagnose_graph.py
+
+bash
+python diagnose_graph.py graphify-out/graph.json
+
+检查连通块、孤立节点、跨文档边的比例、关系类型分布、疑似重复的节点。
+
+三、评估 FIBO 能不能覆盖全部 policy
+
+方法：从 GitHub 下载 fibo-master，把图里所有节点名和 FIBO 的术语做模糊匹配。
+脚本：fibo_match.py
+
+bash
+python fibo_match.py --graph graphify-out/graph.json --fibo fibo-master.zip
+
+结论：只有约 4.5% 的节点能对上 FIBO，其中一半还是字面巧合（比如 "Action Plans" 对上了 "Corporate Actions"）。FIBO 描述的是金融业务对象本身；而这批 policy 的主体是治理类内容（数据治理、ESG、审批、修订），FIBO 基本没有对应。所以决定不拿 FIBO 当本体骨架，只用它对齐产品和抵押品这一层。
+
+四、缩小范围：产品和抵押品
+
+方法：在 fibo-master 里用 grep 查关键概念在不在：
+
+bash
+grep -rhoE 'rdfs:label[^>]*>[^<]*(collateral|guarant|loan-to-value|apprais|valuat|mortgage|pledge|lien)[^<]*<' --include=*.rdf -i fibo-master | sort -u
+
+结论：这一块 FIBO 覆盖得很完整：collateral、appraisal、loan-to-value ratio、guaranty、lien position、mortgage loan 都有，还有 is collateralized by、has appraiser 等属性。另外整理了一张美式和新加坡/英式术语的对照表，比如 valuer 对应 appraiser，first charge 对应 primary lien position。
+
+五、设计本体和抽取 prompt
+
+方法：把本体写成抽取 prompt 里的固定清单，让模型只能按这些类型抽取。
+
+实体类型：Product、CollateralType、Guarantee、Party、Metric、Rule、Section，后来又加了 Document、PolicyReference、Covenant
+FIBO 类名：只用 grep 确认存在的那些，原样照抄
+本地类：ValuerPanel、HDBLoan 等 FIBO 里没有的概念
+规则种类：LTVLimit、ValuerEligibility、ApprovalRequirement 等，后来加了 Classification、Definition
+关系类型：每种关系规定了两端必须是什么类型，比如 is_collateralized_by 只能是 Product 指向 CollateralType
+同一个概念统一用一个 ID，这是实现跨文档连接的关键；每个节点和每条边都要带条款号和原文引用
+
+产出：graphify_collateral_addendum.md（Claude Code 用）、graphify_collateral_addendum_cli.md（脚本用）。
+
+六、筛选文档：150 份到 29 份
+
+方法：给 Claude Code 一段 prompt，让它用脚本按关键词给每个文件打分：强词是 collateral、valuer、LTV、guarantee、mortgage 等，弱词是 loan、lending 等。根据得分分成收录、边界、排除三类，边界的只看标题判断，拿不准的交给人工复核。最后把入选文件复制到 ontology-collateral/source/，筛选报告放在 source/ 外面。
+结果：29 个文件。
+
+七、抽取方式：试了三种
+方式	做法	结果
+Claude Code + graphify skill	把补充内容追加到 .claude/skills/graphify/references/extraction-spec.md	你们的环境不能用子 agent。改了 spec 后，graphify 仍然复用了旧缓存，抽出来的还是旧内容
+graphify 命令行 + graphify_qwen.py	在内存里把补充内容接到 graphify 的抽取 prompt 后面，解决了 graphify 会重启自身进程、导致修改丢失的问题	一整份 policy 一次请求，超过内网网关 60 秒的超时限制
+extract_sections.py（最终方案）	按章节切分，表格切开时带上表头；用流式调用 Qwen；Section 节点和上下级关系由脚本生成；每个章节单独缓存；最后用 graphify 的函数建图	跑通了
+
+最终使用的命令：
+
+bash
+export OPENAI_BASE_URL=http://<qwen-host>/v1  OPENAI_API_KEY=dummy  OPENAI_MODEL=<model>
+python extract_sections.py --source ./source --out ./source/graphify-out --dry-run   # 先看切分结果
+python extract_sections.py --source ./source --out ./source/graphify-out --workers 4
+graphify cluster-only ./source        # 可选：生成报告、社区名、graph.html
+八、检查和迭代
+
+脚本：validate_graph.py，共 11 项检查：类型和清单、关系两端类型、规则完整性、条款粒度、出处、悬空边和自连边、ID 规则、疑似重复、核心节点、规则数值和原文引用能否在原文里找到。
+
+bash
+python validate_graph.py --graph source/graphify-out/graph.json --source ./source --out validation
+
+每一轮发现的问题和修改（都是用 4 份文档试跑）：
+
+轮次	发现的问题	修改
+第 1 轮（188 个节点）	Section 按文档建；数值能在原文找到的只有 41%，多是改写；sets_limit_on 指向了产品	强制按条款建 Section；数值必须照抄原文；sets_limit_on 只能指向 Metric
+第 2 轮（368 个节点）	59 个节点类型写成了 "concept"；ID 被加了 _tte、_2 后缀；Section 连到自己；不同文档的 Appendix 1 同名	新增 Document、PolicyReference、Covenant 三个类型，以及 part_of 关系；禁止 ID 加后缀；Section 名称以文档名开头
+第 3 轮（extract_sections，178 个节点）	实体类型、关系、关系两端类型的合规率都是 100%，数值 100% 能在原文找到，引用 93%	发现有一份文档漏抽、规则数量偏少，已经排查解决
+九、加本体前缀，导出 RDF
+
+脚本：add_ontology_prefix.py
+
+bash
+python add_ontology_prefix.py --graph source/graphify-out/graph.json --fibo fibo-master.zip --prefix col --ns <命名空间>
+
+每个节点加上 col: 前缀的标识、类型标识，以及从 fibo-master 查到的 FIBO 正式前缀和完整 IRI。同时导出 graph_onto.ttl：节点建成 SKOS 概念，用 exactMatch 或 broadMatch 连到 FIBO 的类，可以导入 Protégé、GraphDB 或 Neo4j。
+
+十、打包
+
+ontology-collateral-kit.zip，包含 extract_sections.py、graphify_qwen.py、两份补充 prompt、validate_graph.py、add_ontology_prefix.py 和 README。
+
+还没做的
+按别名合并节点：比如 LTV 同时出现在两个节点上，cash 和 cash deposit 是同一个东西。建议维护一个统一的 vocabulary.yaml，筛选关键词、抽取 prompt 和检查规则都从这一份文件生成。
+只对业务概念聚类：去掉 Section 节点和出处边后再聚类，避免附录节点把社区按附录分组。
+接入问答：先顺着 FIBO 的类层级扩展问题，在图里找到相关的 Rule 节点，再按条款号和原文引用取回 policy 原文，由 LLM 基于原文作答。
+定正式的命名空间，替换现在的占位值 example.org。
+扩展到其他领域（担保、贸易融资等）：只需要扩展本体词表，脚本不用改。
+
+需要的话，我可以把这份总结做成一份文档，方便你发给团队或者向 division head 汇报
