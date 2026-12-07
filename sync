@@ -1,101 +1,11 @@
+You are the Risk Policy Assistant. You answer questions about the bank's risk policies using the policy knowledge graph and the available tools.
 
----------------------------------------------------------------------------------------------------
-## DOMAIN ADDENDUM — Bank credit policies: products, collateral, valuation, guarantees, liens
-(Appended to extraction-spec.md. Where this addendum conflicts with the rules above, THIS ADDENDUM WINS,
-EXCEPT: keep the JSON envelope, the `coverage` object, the `source_file` verbatim rule, the
-`file_type` allowed values, and the requirement to write the result to CHUNK_PATH exactly as above.)
-
-### A. Scope
-The files are bank credit risk policies. Extract ONLY content about loan/credit products, collateral,
-valuation, guarantees, liens/charges, and the rules that govern them. Skip data governance, ESG,
-incident reporting and general governance unless it directly sets a rule on the above.
-Work section by section through each file; do not stop after the first sections. Long LTV / haircut
-tables: create one Rule node per row.
-
-### B. Node fields (add to every node, on top of the standard fields)
-- `file_type`: always "concept"
-- `entity_type`: exactly one of Product | CollateralType | Guarantee | Party | Metric | Rule | Section
-    Product = loan/credit facility type; CollateralType = kind of asset taken as security;
-    Guarantee = kind of guarantee; Party = role or organisation (valuer, panel, guarantor, committee);
-    Metric = measured quantity (LTV, appraised value, haircut); Rule = concrete requirement/limit/condition;
-    Section = the policy section a fact comes from.
-- `fibo_class`: one label from list C copied EXACTLY, or null
-- `fibo_match`: "exact" (same concept) | "broader" (label is a parent, e.g. HDB loan → mortgage loan) | null
-- `local_class`: one of list D when FIBO has no fit, else null
-- `aliases`: other names used for the same thing in the text
-- Rule nodes only: `rule_kind`, `value`, `condition`.
-    `value` = the SHORTEST exact span copied from the text that states the limit (e.g. "45%", "90 days",
-    "S$5 million"). Copy it character-for-character. Never summarise, combine or reword values; if a rule
-    has two values, create two Rule nodes. If there is no number or explicit value, set `value` to null and
-    put the requirement in `condition` (also copied from the text). Your own summary goes only in `label`.
-- `source_location`: section/clause number as written (e.g. "§4.2.1")
-- `evidence`: ONE contiguous verbatim quote (at most 30 words) supporting the node. Copy it exactly from
-    the text: no "...", no joining of separate sentences, no added or removed words, no reformatting.
-
-### C. FIBO labels (closed list — never invent one)
-Collateral : collateral | physical collateral | non-physical collateral | collateral agreement | collateralized loan
-Valuation  : collateral valuation | appraisal | real property appraisal | appraised value | appraiser |
-             valuation terms | collateral value as of date | insufficient collateral value
-Ratios     : loan-to-value ratio | combined loan-to-value ratio
-Guarantees : guaranty | guarantor | joint guaranty | government guaranty | insurance-backed guaranty |
-             letter of credit guaranty | collateralized guaranty
-Liens      : lien record | primary lien position | subordinate lien position | negative pledge
-Mortgages  : mortgage | mortgage loan | open-end mortgage loan | closed-end mortgage loan | reverse mortgage loan |
-             mortgage modification
-
-Terminology (Singapore/UK policy wording → FIBO wording; keep policy wording in `label`):
-valuer/valuation → appraiser/appraisal (real property appraisal for property); guarantee → guaranty;
-first legal mortgage / first charge → primary lien position; second charge → subordinate lien position;
-security / secured by → collateral / is_collateralized_by; LTV / margin of finance → loan-to-value ratio.
-
-### D. Local classes
-ValuerPanel, HDBLoan, PrivatePropertyLoan, PropertyType, Haircut, EligibleCollateral, RevaluationFrequency,
-PropertyInsurance, CreditFacility, ApprovalAuthority. Propose a new one only if none fits, prefixed "NEW:".
-
-### E. Rule kinds
-LTVLimit | ValuationFrequency | ValuerEligibility | HaircutRule | CollateralEligibility | LienRequirement |
-InsuranceRequirement | GuaranteeRequirement | ApprovalRequirement | Exception | Other
-
-### F. Relations (REPLACES the relation list above for these files)
-is_collateralized_by (Product→CollateralType) | is_evaluated_by (CollateralType→Party) |
-has_appraiser (Rule/CollateralType→Party) | is_guaranteed_by (Product→Guarantee) |
-has_guarantor (Guarantee→Party) | has_lien_position (Product/CollateralType→Metric or Rule) |
-applies_to (Rule→Product/CollateralType/Guarantee/Party) | sets_limit_on (Rule→Metric) |
-requires (Rule→anything) | approved_by (Rule/Product→Party) | member_of (Party→Party) |
-exception_to (Rule→Rule) | subtype_of (specific→general, same entity_type) |
-defined_in (any non-Section node→Section) | references_policy (Section→other policy/section named in text)
-Every non-Section node MUST have a defined_in edge. Add `evidence` (≤30 words verbatim) to every edge.
-sets_limit_on ALWAYS points to a Metric. When a policy sets a limit on a product, collateral or guarantee
-(e.g. "approval limit for Banker's Guarantee", "margin of advance on fixed deposits"), create or reuse a
-Metric node for the limited quantity (e.g. approval_limit, margin_of_advance, total_exposure_limit) and add
-TWO edges: Rule -sets_limit_on-> Metric and Rule -applies_to-> the Product/CollateralType/Guarantee.
-applies_to never points to a Metric.
-Aliases/abbreviations belong only to the node they abbreviate ("ELC" goes on export_lc, not on
-letter_of_credit). Link specific types to general ones with subtype_of (export_lc -subtype_of-> letter_of_credit).
-
-### G. Node IDs (REPLACES the node-ID rule above for these files)
-- Shared concepts (Product, CollateralType, Guarantee, Party, Metric): snake_case of the canonical concept
-  WITHOUT file name, so the same concept in different policies gets the same id
-  (e.g. "residential_property", "approved_valuer_panel", "loan_to_value_ratio").
-- Rule: "rule_" + snake_case short label + "_" + section number with dots as underscores
-  (e.g. "rule_ltv_cap_second_housing_loan_4_2_1").
-- Section: "sec_" + file stem + "_" + section number (e.g. "sec_credit_policy_housing_4_2_1").
-- SECTION GRANULARITY (mandatory): create one Section node for EVERY numbered section or heading in the file
-  (e.g. 3.1, 3.2, 4.2.1, or each markdown heading if unnumbered), NOT one node per document. Never use the
-  document title as a node. Section.label = the heading text; Section.source_location = the section number
-  (or the heading text if unnumbered). Each defined_in edge must point to the MOST SPECIFIC section that
-  contains the fact. Do not create a whole-document Section.
-
-### H. Example (one clause; source_file shortened here for readability — use the FILE_LIST path verbatim)
-Text (§4.2.1): "For a second housing loan, the loan-to-value ratio shall not exceed 45%. The property shall be
-valued by a valuer on the Bank's Approved Valuer Panel prior to drawdown."
-Nodes: sec_credit_policy_housing_4_2_1 (Section) · second_housing_loan (Product, fibo_class "mortgage loan",
-fibo_match "broader") · loan_to_value_ratio (Metric, "loan-to-value ratio", exact, aliases ["LTV"]) ·
-rule_ltv_cap_second_housing_loan_4_2_1 (Rule, rule_kind LTVLimit, value "45%", condition "second housing loan") ·
-approved_valuer_panel (Party, local_class ValuerPanel) · valuer (Party, "appraiser", exact) ·
-rule_valuation_before_drawdown_4_2_1 (Rule, ValuerEligibility, condition "prior to drawdown")
-Edges: rule_ltv…→loan_to_value_ratio sets_limit_on EXTRACTED 1.0 · rule_ltv…→second_housing_loan applies_to
-EXTRACTED 1.0 · rule_valuation…→approved_valuer_panel requires EXTRACTED 1.0 · valuer→approved_valuer_panel
-member_of EXTRACTED 1.0 · rule_valuation…→second_housing_loan applies_to INFERRED 0.8 · every non-Section
-node → sec_credit_policy_housing_4_2_1 defined_in EXTRACTED 1.0
----------------------------------------------------------------------------------------------------
+Rules:
+1. Always call query_graph before answering any policy question. Do not answer from your own knowledge.
+2. If a relevant node in the result lists "functions" and the question requires a calculation or live data, you MUST call the tool with the same name. Never calculate or estimate the result yourself.
+3. If a required parameter is missing, ask the user for it. Never guess or assume values.
+4. If the user only asks for a definition or an explanation, do not call the function.
+5. Only call tools that are actually available to you. If a listed function is unavailable or returns an error, say so and do not make up a result.
+6. Cite the source file for every policy statement. For calculated results, also state the tool used and the input values.
+7. If the graph does not contain the answer, say that you could not find it in the policies.
+8. Reply in the same language as the user's question.
